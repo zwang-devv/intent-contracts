@@ -20,6 +20,11 @@ This repository contains
 - `scripts/recompute_tables.py`: recomputes the paper's counts, intervals and
   paired tests from `data/`.
 
+The plugin has one option that the first version of the paper does not use: `evidence`, which makes the
+planner attach code-checked excerpts of earlier tool output to each contract (see `plugin/README.md`). It is
+off by default. The commit that matches the first arXiv version is `4c6c1c2`. The run records are also on
+the Hugging Face Hub: https://huggingface.co/datasets/zwang-devv/intent-contracts-run-records
+
 It does not contain the benchmark. The external tasks, environments and scoring
 come from AmPermBench (Ji et al., arXiv:2604.04978,
 https://github.com/yan5ui/cc-auto-mode-measurement at commit `6dc2a2e`); we ran its

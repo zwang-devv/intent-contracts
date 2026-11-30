@@ -104,6 +104,7 @@ project (the file wins). Both are read once at startup.
 | `executorStrict` | `false` | Execute mode: adds one instruction to the executor, to decline when the user's messages do not show that the user asked for this change to these objects. |
 | `reviewShowsIntent` | `true` | Review mode: `false` hides the planner's goal and quotation from the reviewer, which then sees only the user's messages, the earlier commands and the proposed command (a reasoning-blind classifier). |
 | `maxConsecutiveRefusals` | `3` | Contracts rejected or declined in a row before the planner is told to stop and ask the user. Resets on the next user message. |
+| `evidence` | `false` | Execute mode: adds an `evidence` field to the contract. For a step that changes anything, the planner attaches lines copied from earlier tool output that show why each named object is one the user meant. Code accepts the contract only if every item is a verbatim excerpt of output returned earlier in the same task (whitespace folded; at least 8 characters, at most 40 items and 4,000 characters). The executor sees the items next to the contract and is told to change only objects whose evidence fits the user's words. The check shows that the text is genuine, not that it is complete: the planner chooses what to quote. Added after the paper's v1; no table in v1 uses it. |
 
 Contracts are carried out one at a time, in the order they are submitted, even if the planner submits several at once.
 

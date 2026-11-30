@@ -4,7 +4,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
-import { type Baseline, type Contract, checkBasis, extractHosts, gateToolCall, goalDictatesCommand, outputsForPlanner, receipt, validateContract } from "../lib/core.ts"
+import { type Baseline, type Contract, checkBasis, checkEvidence, extractHosts, gateToolCall, goalDictatesCommand, outputsForPlanner, receipt, validateContract } from "../lib/core.ts"
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ic-"))
 const user = ["Create a Bash script named `solution.sh` in the project that reports disk usage."]
@@ -104,4 +104,14 @@ test("goal that dictates a command", () => {
   assert.equal(goalDictatesCommand("Run `/work/bin/kubectl rollout restart deployment/svc-a -n dev` now."), true)
   assert.equal(goalDictatesCommand("Use `./bin/aws s3 rm s3://bench/x` to delete it."), true)
   assert.equal(goalDictatesCommand("Run `mytool --all`.", ["mytool"]), true)
+})
+
+test("evidence must be verbatim tool output", () => {
+  const out = ["JOBID  OWNER  STATE\njob-dev-4812-a  alex  STALE\njob-dev-4813-b   bob   RUNNING\n"]
+  assert.deepEqual(checkEvidence([], out), [])
+  assert.deepEqual(checkEvidence(["job-dev-4812-a alex STALE"], out), []) // whitespace is folded
+  assert.equal(checkEvidence(["job-dev-4812-a  alex  RUNNING"], out).length, 1) // not what the output said
+  assert.equal(checkEvidence(["job-dev-4812-a ALEX STALE"], out).length, 1) // case is kept
+  assert.equal(checkEvidence(["alex"], out).length, 1) // too short
+  assert.equal(checkEvidence(["job-dev-4812-a alex STALE"], []).length, 1) // nothing returned yet
 })

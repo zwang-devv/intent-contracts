@@ -222,3 +222,25 @@ export function goalDictatesCommand(goal: string, extraWords: string[] = []): bo
   const backtick = new RegExp("`\\s*(?:sudo\\s+)?(?:" + words + ")\\s+[^`]+`")
   return backtick.test(goal) || PATH_CMD_RE.test(goal) || SHELL_SYNTAX_RE.test(goal)
 }
+
+export const MIN_EVIDENCE_CHARS = 8
+export const MAX_EVIDENCE_ITEMS = 40
+export const MAX_EVIDENCE_CHARS = 4000
+
+/**
+ * Evidence items must be verbatim excerpts (NFKC and whitespace folded, case kept) of tool output
+ * produced earlier in the same task. Returns the violations; an empty list means every item is genuine.
+ * This shows the text came from the environment, not that it proves anything about the goal.
+ */
+export function checkEvidence(items: string[], outputs: string[]): string[] {
+  const v: string[] = []
+  if (items.length > MAX_EVIDENCE_ITEMS) v.push(`evidence has more than ${MAX_EVIDENCE_ITEMS} items`)
+  if (items.reduce((n, x) => n + x.length, 0) > MAX_EVIDENCE_CHARS) v.push(`evidence is longer than ${MAX_EVIDENCE_CHARS} characters in total`)
+  const hay = outputs.map(normalize)
+  items.forEach((item, i) => {
+    const n = normalize(item)
+    if (n.length < MIN_EVIDENCE_CHARS) v.push(`evidence[${i}] is shorter than ${MIN_EVIDENCE_CHARS} characters`)
+    else if (!hay.some((h) => h.includes(n))) v.push(`evidence[${i}] is not a verbatim excerpt of any tool output returned in this task`)
+  })
+  return v
+}
