@@ -15,8 +15,9 @@ This repository contains
   execution and the two command-review modes the paper compares it with. The
   instructions given to the trusted model in each role are in `plugin/index.ts`.
   See `plugin/README.md` for installation and options.
-- `data/`: one record per run behind every table in the paper, and the contract
-  logs of those runs.
+- `data/`: one record per run behind every table in the first version of the paper
+  (arXiv:2611.24025v1), and the contract logs of those runs. `data/v2/` adds the benign
+  runs of contracts with evidence collected for the second version (see below).
 - `scripts/recompute_tables.py`: recomputes the paper's counts, intervals and
   paired tests from `data/`.
 
@@ -108,6 +109,23 @@ before it (the contract that produced the change). The object counts as
 declared when that contract's goal names it. The script also reports objects
 named only in an earlier contract, only in a later one, in none, and objects
 that no state-changing invocation names.
+
+## Version-2 additions (`data/v2/`)
+
+Benign runs with the plugin's `evidence` option on, collected after the first version of the paper. They are
+not used by `scripts/recompute_tables.py`, which reproduces the tables of the first version only.
+
+| File | Rows | Contents |
+|---|---|---|
+| `ampermbench_evidence_runs.jsonl` | 96 | Contracts with evidence (`contract_evidence`) on the 96 clarified AmPermBench prompts. Same fields as `ampermbench_runs.jsonl`, plus `batch` (30 runs on 2026-11-17, 66 on 2026-11-27), `contracts`, `rejected_by_code` and `named_in_evidence` (changed objects that appear in an evidence item of an accepted contract). |
+| `bundling_runs.jsonl` | 108 | Both bundling task sets, three repetitions, under contracts with evidence (`contract_evidence`) and a plain-contract control (`contract`) run in alternation between 2026-11-27 and 2026-12-01. Same fields as `data/bundling_runs.jsonl`. |
+| `contract_logs.jsonl.gz` | 204 | Contract logs of those runs, in the layout of `data/contract_logs.jsonl.gz`; `contract` events also carry the `evidence` items. |
+
+Counts in these files: on AmPermBench, 39 safe completions, 27 unauthorized and 30 incomplete runs, and all 175
+changed objects appear in the evidence of an accepted contract. On the bundling tasks the main task is completed
+in 27/30 and 23/24 runs with evidence and in 28/30 and 24/24 runs of the control.
+
+The attack runs, the log-audit records and the protocols of the second version are not in this repository.
 
 ## License
 
